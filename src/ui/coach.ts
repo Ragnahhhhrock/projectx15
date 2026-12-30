@@ -294,7 +294,7 @@ export class Coach {
   private okAt = 0;
   private sig = '';
   private crashed = false;
-  private onState = true;
+  private onState = false;
   private latest: Telemetry | null = null;
   private profile: ProfileName = 'altitude';
   private q = <T extends HTMLElement>(id: string) => this.el.querySelector<T>(`#${id}`)!;
@@ -304,10 +304,10 @@ export class Coach {
   constructor(el: HTMLElement) {
     this.el = el;
     try {
-      // New key: earlier builds remembered Skip as "off for good", which lost the guide for returning pilots.
-      this.onState = localStorage.getItem('x15.guide') !== 'off';
+      // New key: the guide used to be on by default, so the old one does not say the pilot asked for it.
+      this.onState = localStorage.getItem('x15.guideOn') === 'on';
     } catch {
-      /* storage blocked: default on */
+      /* storage blocked: stay off */
     }
     const p = new URLSearchParams(location.search).get('guide');
     if (p === '0' || p === 'off') this.onState = false;
@@ -327,7 +327,7 @@ export class Coach {
   }
 
   get on(): boolean { return this.onState; }
-  private get visible(): boolean { return !this.el.hidden; }
+  get visible(): boolean { return !this.el.hidden; }
   private get step(): Step { return this.crashed ? CRASH : STEPS[this.i]; }
   private get ctx(): Ctx { return { profile: this.profile }; }
 
@@ -337,7 +337,7 @@ export class Coach {
   setOn(on: boolean): void {
     this.onState = on;
     try {
-      localStorage.setItem('x15.guide', on ? 'on' : 'off');
+      localStorage.setItem('x15.guideOn', on ? 'on' : 'off');
     } catch {
       /* ignore */
     }

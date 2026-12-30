@@ -21,9 +21,13 @@ Magenta guide boxes (toggle with G, switch profile with J) mark the ideal flight
 
 Headless tests check the M1 gate against real profiles: an altitude flight peaking at 320,000–380,000 ft (cf. flight 91, 354,200 ft) and a speed flight reaching Mach 5.2–6.5.
 
+## Clean view
+
+Every panel is hidden on load. The view shows only speed and altitude (not in the cockpit, which has gauges) and one line of text when the pilot must act: release, ignite, a warning, gear, paused (`src/ui/prompt.ts`). The menu button (or **Esc**) shows or hides the flight guide, controls, flight data, speed and altitude, and records; it fades out when the mouse is still. Panels reset to hidden on each visit, except a flight guide the pilot turned on.
+
 ## Record challenge
 
-A panel (bottom left) tracks two goals on every full flight from the B-52, with best-ever marks saved in the browser:
+A panel (menu → Records and totals) tracks two goals on every full flight from the B-52, with best-ever marks saved in the browser:
 
 - **Altitude — 354,200 ft** (Joe Walker, flight 91, 22 Aug 1963). Fly the altitude profile.
 - **Speed — Mach 6.04** (Bob White, 9 Nov 1961, the standard X-15's best). Fly the speed profile: pull up to 25°, ease into a 3° climb at 82,000 ft, full throttle to burnout. A near-perfect flight only just makes it.
@@ -89,6 +93,7 @@ npm run build    # production build in dist/
 | G / J | Guide boxes on/off · switch guide profile (altitude / speed) |
 | B | Flight guide on/off (step-by-step help, Enter to continue) |
 | T / P / N | Time scale, pause, new flight |
+| H / U / Esc | Controls list, flight data, menu |
 | Y | Highlights replay (in replay: [ / ] skip, P pause, T speed, C camera) |
 | Gamepad | Sticks fly, triggers throttle, A ignite, Y release |
 
@@ -106,11 +111,11 @@ tests/         unit tests and headless flight profiles
 
 ## Flight guide
 
-A step-by-step coach for first-time pilots, modelled on the lessons in Fly Kai Tak (`src/ui/coach.ts`). It is on by default; **B** turns it on or off (remembered), **Skip guide** hides it for the current flight, `?guide=0` / `?guide=1` override it. Thirteen steps follow the active guide-box profile: drop, ignite, throttle, pull-up, boost, coast, re-entry, glide to the lake, ventral fin, gear, flare, rollout. Each step shows a live meter with its target zone, amber warnings in plain words, and moves on when the aircraft does what it asked. It picks up at the matching step in a practice scenario, and a crash shows a tip for what went wrong.
+A step-by-step coach for first-time pilots, modelled on the lessons in Fly Kai Tak (`src/ui/coach.ts`). It is off by default; **B** turns it on or off (remembered), **Skip guide** hides it for the current flight, `?guide=0` / `?guide=1` override it. Thirteen steps follow the active guide-box profile: drop, ignite, throttle, pull-up, boost, coast, re-entry, glide to the lake, ventral fin, gear, flare, rollout. Each step shows a live meter with its target zone, amber warnings in plain words, and moves on when the aircraft does what it asked. It picks up at the matching step in a practice scenario, and a crash shows a tip for what went wrong.
 
 ## Practice scenarios
 
-Add `?scenario=landing`, `landing-gear-up`, `highalt` or `dive` to the URL to start somewhere other than the B-52. `M` mutes sound; `U` shows the text readout in the cockpit.
+Add `?scenario=landing`, `landing-gear-up`, `highalt` or `dive` to the URL to start somewhere other than the B-52. `M` mutes sound; `U` shows the flight data.
 
 ## History pages (SEO)
 
@@ -131,5 +136,6 @@ GA4 (`G-36Q83P4LEH`, via Google tag gateway on Cloudflare). Events are fired fro
 | `flight_end` | Landed or crashed | `outcome`, `max_mach`, `max_altitude_ft`, `max_g`, `crash_reason`, `touchdown_kt`, `sink_fps` |
 | `camera_change` | C key | `camera` |
 | `history_menu_click` | Homepage history menu link | `page` |
+| `panel_toggle` | Panel shown or hidden from the menu or by key | `panel`, `on` |
 | `record_matched` | Altitude or speed record matched | `record`, `value` |
 | `guide_start` / `guide_step` / `guide_complete` / `guide_skip` / `guide_crash` | Flight guide progress | `step`, `index`, `reason` |

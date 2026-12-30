@@ -15,17 +15,14 @@ export class HomeScreen {
     this.el = el;
     el.innerHTML = `
       <div class="home-card x-panel">
-        <p class="x-label">Browser flight simulator</p>
         <h1 class="x-display">Project X-15</h1>
-        <p class="home-sub">Drop from the B-52, light the XLR99, ride it to the edge of space and land on Rogers Dry Lake. Every flight is graded out of 1,000. The step-by-step flight guide coaches you all the way down; press <b>B</b> to show or hide it.</p>
-        <p class="home-more">New: read <a href="/history/">the history of the X-15 program</a> and its <a href="/history/timeline/">timeline</a>.</p>
-        <h2 class="x-label">Top 10 pilots</h2>
-        <div id="homeBoard" aria-live="polite"><p class="lb-empty">Loading…</p></div>
+        <p class="home-sub">Drop from the B-52, light the XLR99, ride it to the edge of space and land on Rogers Dry Lake.</p>
         <form id="homeForm" class="home-form">
           <label class="x-label" for="homeName">Pilot name</label>
           <input id="homeName" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="PILOT" value="${esc(savedName())}" />
           <button class="x-btn x-btn--primary" type="submit">Fly <span class="k">ENTER</span></button>
         </form>
+        <details class="x-fold"><summary>Top 10 pilots</summary><div id="homeBoard" aria-live="polite"><p class="lb-empty">Loading…</p></div></details>
         <p class="home-credit">Another <a href="https://malgordon.com" target="_blank" rel="noopener">Mal Gordon</a> creation</p>
       </div>`;
     this.q('homeForm').addEventListener('submit', (e) => { e.preventDefault(); this.start(); });
@@ -48,7 +45,7 @@ export class HomeScreen {
   show(): void { this.el.hidden = false; this.sync(); (this.q('homeName') as HTMLInputElement).focus(); }
   hide(): void { this.el.hidden = true; this.sync(); }
 
-  /** body.on-home shows the history menu (#sitenav) only while this overlay is up. */
+  /** body.on-home shows the history links in the menu only while this overlay is up. */
   private sync(): void { document.body.classList.toggle('on-home', !this.el.hidden); }
 }
 
@@ -86,13 +83,15 @@ export class ScoreScreen {
     const rankLine = !this.ranked ? 'Practice scenario — not ranked'
       : board === null ? 'Posting score…'
       : rank ? `Rank #${rank} on the ${board.source === 'global' ? 'global' : 'local'} top 10` : 'Just outside the top 10';
+    // Posting the score redraws the card: keep whatever the pilot has unfolded.
+    const open = board || rank ? [...this.el.querySelectorAll('details')].map((d) => d.open) : [];
     this.el.innerHTML = `
       <div class="sc-card x-panel" role="dialog" aria-label="Flight score">
         <p class="x-label">${headline}</p>
         <div class="sc-head"><span class="sc-grade g-${r.grade}">${r.grade}</span><span class="sc-total x-readout">${r.total}<small> / 1000</small></span></div>
         <p class="sc-rank" role="status">${rankLine}</p>
-        <table class="sc-parts">${parts}${penalty}</table>
-        ${board ? `<h2 class="x-label">Top 10 pilots</h2>${renderBoard(board, rank ? board.entries[rank - 1]?.at : undefined)}` : ''}
+        <details class="x-fold"${open[0] ? ' open' : ''}><summary>Score breakdown</summary><table class="sc-parts">${parts}${penalty}</table></details>
+        ${board ? `<details class="x-fold"${open[1] ? ' open' : ''}><summary>Top 10 pilots</summary>${renderBoard(board, rank ? board.entries[rank - 1]?.at : undefined)}</details>` : ''}
         <div class="sc-actions"><button class="x-btn x-btn--primary" type="button" id="scNew">New flight <span class="k">N</span></button></div>
       </div>`;
     this.el.hidden = false;

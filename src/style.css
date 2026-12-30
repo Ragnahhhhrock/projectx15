@@ -33,12 +33,12 @@ html, body {
 #hud, #status, #help, #coach, #corner { z-index: 10; }
 #score { z-index: 13; }
 #home { z-index: 20; }
-#sitenav { z-index: 30; }
+#menuBtn, #menu { z-index: 30; }
 
 /* ---- HUD ------------------------------------------------------------- */
 #hud {
   position: fixed;
-  top: var(--space-4);
+  top: 64px; /* clear of the menu button */
   left: var(--space-4);
   min-width: 300px;
   padding: var(--space-3) 14px;
@@ -54,23 +54,22 @@ html, body {
 #hud span { color: var(--text-dim); letter-spacing: 0.04em; }
 #hud b { font-weight: 500; color: var(--data); font-variant-numeric: tabular-nums; }
 
+/* One line, only when the pilot must act (src/ui/prompt.ts) */
 #status {
   position: fixed;
-  top: var(--space-4);
+  top: var(--space-5);
   left: 50%;
   transform: translateX(-50%);
-  padding: 6px 14px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: var(--fs-sm);
-  letter-spacing: 0.08em;
-  white-space: pre;
   max-width: calc(100vw - 2 * var(--space-4));
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font: 600 var(--fs-md) / 1.2 var(--font-display);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-align: center;
+  white-space: pre-wrap;
+  text-shadow: 0 0 2px #000, 0 1px 6px #000;
   pointer-events: none;
 }
+#status.warn { color: var(--x15-caution); }
 
 #help {
   position: fixed;
@@ -220,52 +219,26 @@ html, body {
 .x-lamp--caution { color: var(--x15-caution); }
 .x-lamp--warning { color: var(--x15-warning); }
 
-/* ---- Primary flight data: speed and altitude, every view ------------ */
+/* ---- Speed and altitude: bare numbers; the full block comes with Flight data ---- */
 #pfd {
   position: fixed;
   top: var(--space-4);
-  right: var(--space-4);
+  right: var(--space-5);
   z-index: 11;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  gap: var(--space-1);
+  text-align: right;
+  text-shadow: 0 0 2px #000, 0 1px 6px #000;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
-.pfd-cell {
-  min-width: clamp(170px, 17vw, 250px);
-  padding: 6px var(--space-4) 8px;
-  background: rgba(3, 5, 4, 0.78);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-panel);
-  text-align: right;
-}
-.pfd-cell:first-child { border-radius: var(--radius) var(--radius) 0 0; }
-.pfd-cell:last-child { border-radius: 0 0 var(--radius) var(--radius); }
-.pfd-label {
-  display: block;
-  text-align: left;
-  font: 600 var(--fs-micro) / 1.4 var(--font-display);
-  letter-spacing: var(--track-label);
-  color: var(--text-dim);
-}
-.pfd-main {
-  display: flex;
-  justify-content: flex-end;
-  align-items: baseline;
-  gap: 6px;
-  line-height: 1;
-}
-.pfd-main b {
-  font: 600 clamp(30px, 3.4vw, 48px) / 1 var(--font-mono);
-  color: var(--data);
-  text-shadow: 0 0 10px rgba(155, 227, 138, 0.35), 0 1px 2px #000;
-}
-.pfd-main small { font: 500 var(--fs-base) / 1 var(--font-mono); color: var(--text-dim); }
-.pfd-trend { width: 1em; font-style: normal; font-size: var(--fs-base); color: var(--text); text-align: center; }
-.pfd-sub { margin-top: 4px; font: 500 var(--fs-md) / 1.1 var(--font-mono); color: var(--text); }
+.pfd-label { display: none; }
+.pfd-main { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; line-height: 1; }
+.pfd-main b { font: 500 var(--fs-xl) / 1.1 var(--font-mono); color: var(--text); }
+.pfd-main small, .pfd-trend { font: 500 var(--fs-sm) / 1 var(--font-mono); color: var(--text); }
+.pfd-sub, .pfd-max { display: none; font: 500 var(--fs-xs) / 1.5 var(--font-mono); }
 .pfd-sub b { font-weight: 500; }
-.pfd-max { margin-top: 2px; font: 500 var(--fs-micro) / 1.4 var(--font-mono); letter-spacing: 0.06em; color: var(--text-dim); }
+body.show-data .pfd-sub, body.show-data .pfd-max { display: block; }
 
 /* ---- Highlights replay --------------------------------------------- */
 #replay { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
@@ -386,40 +359,82 @@ body.replaying #corner { display: none; }
 #stats .st-types li { display: flex; justify-content: space-between; color: var(--text-dim); }
 #stats .st-types b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
 
-/* ---- Buy me a coffee (Stripe payment link) -------------------------- */
-#coffee {
-  position: fixed;
-  left: calc(var(--space-4) + 300px + var(--space-3)); /* just right of the record panel, clear of the controls card */
-  bottom: var(--space-4);
-  z-index: 10;
-  min-height: 32px;
-  padding: 0 var(--space-4);
-  background: var(--panel);
-  font-size: var(--fs-micro);
-  text-decoration: none;
-  white-space: nowrap;
-}
-#coffee:hover { background: var(--surface-2); }
-body.replaying #coffee { display: none; }
 body.replaying #records { display: none; }
 
-/* ---- Hide-displays toggle (works on touch, where there is no keyboard) -- */
-#uiToggle {
+/* ---- Menu: the only standing control. Panels stay hidden until chosen here or by key ---- */
+#menuBtn {
   position: fixed;
-  left: 50%;
-  bottom: var(--space-4);
-  transform: translateX(-50%);
-  z-index: 14;
-  min-height: 40px;
-  padding: 0 var(--space-4);
-  background: var(--panel);
-  font-size: var(--fs-micro);
-  white-space: nowrap;
+  top: var(--space-3);
+  left: var(--space-3);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity var(--dur-slow) var(--ease-out);
 }
-body.ui-hidden #uiToggle { opacity: 0.45; }
-body.ui-hidden #hud, body.ui-hidden #status, body.ui-hidden #help, body.ui-hidden #coach,
-body.ui-hidden #corner, body.ui-hidden #coffee, body.ui-hidden #pfd { display: none !important; }
-body.on-home #uiToggle, body.replaying #uiToggle, body.scored #uiToggle { display: none; }
+#menuBtn i { display: block; width: 20px; height: 2px; background: var(--text); box-shadow: 0 0 4px #000; }
+#menuBtn:hover, #menuBtn:focus-visible, #menuBtn[aria-expanded='true'] { opacity: 1; }
+body.idle:not(.on-home) #menuBtn:not(:hover, :focus-visible, [aria-expanded='true']) { opacity: 0; }
+#menu {
+  position: fixed;
+  top: 58px;
+  left: var(--space-4);
+  width: 240px;
+  max-height: calc(100vh - 74px);
+  overflow-y: auto;
+  padding: var(--space-2);
+  background: rgba(5, 7, 10, 0.94);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+}
+#menu[hidden] { display: none; }
+#menu ul { margin: 0; padding: 0; list-style: none; }
+#menu a, #menu button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-dim);
+  font: 500 14px / 1.2 var(--font-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+#menu a:hover, #menu button:hover { background: var(--surface-2); color: var(--text); }
+#menu button[aria-pressed='true'] { color: var(--data); }
+#menu button[aria-pressed='true']::before { content: '✓'; order: -1; margin-right: var(--space-2); }
+#menu button { justify-content: flex-start; }
+#menu kbd { margin-left: auto; font: 500 var(--fs-micro) / 1 var(--font-mono); opacity: 0.7; }
+#sitenav { display: none; }
+body.on-home #sitenav { display: block; }
+body.on-home .menu-panels { display: none; }
+
+body:not(.show-data) #hud, body:not(.show-controls) #help, body:not(.show-logbook) #corner,
+body:not(.show-speed) #pfd, body.in-cockpit:not(.show-data) #pfd,
+body.on-home :is(#hud, #help, #corner, #pfd, #coach, #status) { display: none !important; }
+
+/* Folded detail on the home and score cards */
+.x-fold summary {
+  padding: var(--space-2) 0;
+  color: var(--text-dim);
+  font: 600 var(--fs-xs) / 1.4 var(--font-display);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.x-fold summary:hover { color: var(--text); }
 
 /* ---- Homepage and score screen ------------------------------------- */
 #home {
@@ -433,13 +448,10 @@ body.on-home #uiToggle, body.replaying #uiToggle, body.scored #uiToggle { displa
   font-family: var(--font-body);
 }
 #home[hidden], #score[hidden] { display: none; }
-body.on-home #home { padding-top: 56px; }
 .home-card { width: min(560px, 100%); display: grid; gap: var(--space-3); }
 .home-card h1 { margin: 0; font-size: var(--fs-3xl); color: var(--text); }
 .home-card h2 { margin: var(--space-2) 0 0; }
 .home-sub { margin: 0; color: var(--text-dim); font-size: 14px; line-height: 1.5; }
-.home-more { margin: 0; color: var(--text-dim); font-size: var(--fs-sm); line-height: 1.5; }
-.home-more a { color: var(--link); }
 .home-credit { margin: var(--space-2) 0 0; text-align: center; color: var(--text-dim); font-size: var(--fs-micro); }
 .home-credit a { color: var(--link); }
 .home-form { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-2); }
@@ -494,34 +506,3 @@ body.scored #coach, body.scored #help { display: none; }
 .lb-empty, .lb-src { margin: 0; color: var(--text-dim); font-size: var(--fs-xs); }
 .g-S { color: var(--x15-xlr99-hot); } .g-A { color: var(--data); } .g-B { color: var(--x15-limb); }
 .g-C { color: var(--x15-caution); } .g-D { color: var(--text-dim); } .g-F { color: var(--x15-warning); }
-
-/* ---- History menu (homepage only; links to the static pages in /history/) ---- */
-#sitenav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: none;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-2) var(--space-4);
-  background: rgba(5, 7, 10, 0.94);
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-display);
-}
-body.on-home #sitenav { display: flex; }
-#sitenav ul { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; overflow-x: auto; }
-#sitenav a {
-  display: block;
-  padding: 6px var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--text-dim);
-  font: 600 var(--fs-xs) / 1.2 var(--font-display);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-}
-#sitenav a:hover { background: var(--surface-2); color: var(--text); }
-#sitenav .sn-title { flex: none; padding-left: 0; color: var(--data); }
-body.replaying #sitenav { display: none; }

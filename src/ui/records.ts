@@ -50,6 +50,9 @@ export class Records {
   private flashUntil = 0;
   private flashText = '';
 
+  /** The panel is usually hidden, so a matched record is also announced on the prompt line. */
+  onMatch: (text: string) => void = () => {};
+
   constructor(el: HTMLElement, eligible: boolean) {
     this.el = el;
     this.eligible = eligible;
@@ -69,6 +72,7 @@ export class Records {
           this.matched.add(g.id);
           this.flashText = `${g.label.toUpperCase()} RECORD MATCHED — ${fmtGoal(g, g.target)}`;
           this.flashUntil = now + 6000;
+          this.onMatch(this.flashText);
           track('record_matched', { record: g.id, value: +v.toFixed(2), flight_time_s: Math.round(t.t) });
         }
       }

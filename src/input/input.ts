@@ -50,6 +50,7 @@ export class Input {
   constructor(target: Window = window) {
     target.addEventListener('keydown', (e) => {
       if (e.repeat || (e.target as HTMLElement | null)?.tagName === 'INPUT') return; // typing a name
+      if ((e.code === 'Space' || e.code.startsWith('Arrow')) && (e.target as HTMLElement | null)?.closest?.('#menu, #menuBtn, summary')) return; // using the menu by keyboard
       this.keys.add(e.code);
       const action = COMMAND_KEYS[e.code] ?? UI_KEYS[e.code];
       if (action) {

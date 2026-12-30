@@ -63,23 +63,9 @@
     </script>
   </head>
   <body>
-    <nav id="sitenav" aria-label="X-15 history">
-      <a class="sn-title" href="/history/">X-15 History</a>
-      <ul>
-        <li><a href="/history/origins/">Origins</a></li>
-        <li><a href="/history/aircraft/">Aircraft</a></li>
-        <li><a href="/history/flight-profile/">Flight profile</a></li>
-        <li><a href="/history/pilots/">Pilots</a></li>
-        <li><a href="/history/records/">Records</a></li>
-        <li><a href="/history/accidents/">Accidents</a></li>
-        <li><a href="/history/legacy/">Legacy</a></li>
-        <li><a href="/history/timeline/">Timeline</a></li>
-        <li><a href="/history/faq/">FAQ</a></li>
-      </ul>
-    </nav>
     <canvas id="view"></canvas>
     <div id="gvision" hidden></div>
-    <div id="status"></div>
+    <div id="status" role="status"></div>
     <div id="hud"></div>
     <div id="corner">
       <div id="stats" aria-label="Collective flight totals"></div>
@@ -96,12 +82,35 @@
     </div>
     <div id="pfd" aria-live="off"></div>
     <div id="replay" hidden></div>
-    <a id="coffee" class="x-btn" href="https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05" target="_blank" rel="noopener">☕ Buy me a coffee · $5</a>
-    <button id="uiToggle" class="x-btn" type="button" aria-pressed="false" aria-label="Hide on-screen displays">Hide displays</button>
+    <button id="menuBtn" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i><i></i></button>
+    <div id="menu" hidden>
+      <div class="menu-panels" role="group" aria-label="Show or hide">
+        <button type="button" data-panel="guide" aria-pressed="false">Flight guide <kbd>B</kbd></button>
+        <button type="button" data-panel="controls" aria-pressed="false">Controls <kbd>H</kbd></button>
+        <button type="button" data-panel="data" aria-pressed="false">Flight data <kbd>U</kbd></button>
+        <button type="button" data-panel="speed" aria-pressed="true">Speed and altitude</button>
+        <button type="button" data-panel="logbook" aria-pressed="false">Records and totals</button>
+      </div>
+      <nav id="sitenav" aria-label="X-15 history">
+        <a class="sn-title" href="/history/">X-15 History</a>
+        <ul>
+          <li><a href="/history/origins/">Origins</a></li>
+          <li><a href="/history/aircraft/">Aircraft</a></li>
+          <li><a href="/history/flight-profile/">Flight profile</a></li>
+          <li><a href="/history/pilots/">Pilots</a></li>
+          <li><a href="/history/records/">Records</a></li>
+          <li><a href="/history/accidents/">Accidents</a></li>
+          <li><a href="/history/legacy/">Legacy</a></li>
+          <li><a href="/history/timeline/">Timeline</a></li>
+          <li><a href="/history/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <a id="coffee" href="https://buy.stripe.com/fZu00b521d4p4gU0UcaAw05" target="_blank" rel="noopener">Buy me a coffee · $5</a>
+    </div>
     <div id="score" hidden></div>
     <div id="home"></div>
     <div id="help">
-      <h2>CONTROLS · H TO HIDE</h2>
+      <h2>CONTROLS</h2>
       <table>
         <tr><td>W / S or ↑ / ↓</td><td>Pitch (S = nose up)</td></tr>
         <tr><td>A / D or ← / →</td><td>Roll</td></tr>
@@ -121,13 +130,14 @@
         <tr><td>T</td><td>Time scale 1× / 2× / 4× / 8×</td></tr>
         <tr><td>P</td><td>Pause</td></tr>
         <tr><td>M</td><td>Mute / unmute sound</td></tr>
-        <tr><td>U</td><td>Show / hide the text readout in the cockpit</td></tr>
+        <tr><td>U</td><td>Flight data on/off</td></tr>
         <tr><td>G</td><td>Flight-profile guide boxes on/off</td></tr>
         <tr><td>J</td><td>Guide profile: altitude / speed</td></tr>
         <tr><td>B</td><td>Flight guide (step-by-step help) on/off</td></tr>
         <tr><td>Y</td><td>Highlights replay on/off</td></tr>
         <tr><td>[ / ]</td><td>Replay: previous / next highlight</td></tr>
         <tr><td>N</td><td>New flight</td></tr>
+        <tr><td>Esc</td><td>Menu</td></tr>
         <tr><td>Gamepad</td><td>Sticks fly, triggers throttle, A ignite, Y release</td></tr>
       </table>
     </div>

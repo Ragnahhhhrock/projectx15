@@ -195,11 +195,14 @@ ${structuredData(page)}
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="/" aria-label="Project X-15, the flight simulator"><img src="/favicon.svg" alt="" width="28" height="28" /><span>Project X-15</span></a>
-      <nav class="site-nav" aria-label="X-15 history">
+      <details class="site-menu">
+        <summary>Menu</summary>
+        <nav class="site-nav" aria-label="X-15 history">
         <ul>
           ${navItems}
         </ul>
-      </nav>
+        </nav>
+      </details>
     </header>
 
     <main id="main">

@@ -3,6 +3,8 @@ import { CAMERA_LABEL, CAMERA_MODES, SceneView, isEyeView } from './render/scene
 import { Hud } from './ui/hud';
 import { GVision } from './ui/gvision';
 import { Coach } from './ui/coach';
+import { Menu } from './ui/menu';
+import { promptFor } from './ui/prompt';
 import { Pfd } from './ui/pfd';
 import { FlightRecorder } from './replay/recorder';
 import { ReplayPlayer } from './replay/player';
@@ -28,33 +30,18 @@ document.getElementById('sitenav')?.addEventListener('click', (e) => {
   if (link) track('history_menu_click', { page: new URL(link.href).pathname });
 });
 
-const uiToggle = document.getElementById('uiToggle');
-function setDisplaysHidden(hidden: boolean): void {
-  document.body.classList.toggle('ui-hidden', hidden);
-  if (!uiToggle) return;
-  uiToggle.textContent = hidden ? 'Show displays' : 'Hide displays';
-  uiToggle.setAttribute('aria-pressed', String(hidden));
-  uiToggle.setAttribute('aria-label', hidden ? 'Show on-screen displays' : 'Hide on-screen displays');
-  try { localStorage.setItem('x15.displaysHidden', hidden ? '1' : '0'); } catch { /* storage unavailable */ }
-}
-try { setDisplaysHidden(localStorage.getItem('x15.displaysHidden') === '1'); } catch { /* storage unavailable */ }
-uiToggle?.addEventListener('click', () => {
-  setDisplaysHidden(!document.body.classList.contains('ui-hidden'));
-  uiToggle.blur(); // keep flight keys going to the sim
-});
-
 const TIMESCALES = [1, 2, 4, 8];
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const view = new SceneView(canvas);
 const hud = new Hud(document.getElementById('hud')!, document.getElementById('status')!);
-const help = document.getElementById('help')!;
 const gvision = new GVision(document.getElementById('gvision')!, canvas);
 const input = new Input();
 const coach = new Coach(document.getElementById('coach')!);
 const audio = new AudioEngine();
-const hudEl = document.getElementById('hud')!;
-let hudForced = false;
+const menu = new Menu();
+menu.onGuide = () => coach.toggle();
+menu.onPanel = (id, on) => track('panel_toggle', { panel: id, on });
 const pfd = new Pfd(document.getElementById('pfd')!);
 const recorder = new FlightRecorder();
 const replay = new ReplayPlayer(recorder, document.getElementById('replay')!);
@@ -70,6 +57,7 @@ if (params.has('scenario')) send({ type: 'scenario', name: params.get('scenario'
 const analytics = new FlightAnalytics(params.get('scenario'));
 const stats = new FlightStats(document.getElementById('stats')!);
 const records = new Records(document.getElementById('records')!, !params.has('scenario'));
+records.onMatch = (text) => hud.flash(text, performance.now(), 5000);
 const tracker = new FlightTracker();
 const scoreScreen = new ScoreScreen(document.getElementById('score')!);
 scoreScreen.ranked = !params.has('scenario');
@@ -132,20 +120,26 @@ function frame(now: number): void {
   } else {
     view.controls = home.visible ? null : controls;
     send({ type: 'controls', controls: home.visible ? { pitch: 0, roll: 0, yaw: 0, throttle: controls.throttle } : controls });
-    for (const command of commands) send({ type: 'command', command });
+    for (const command of commands) {
+      send({ type: 'command', command });
+      if (!latest) continue;
+      if (command === 'toggleRcs') hud.flash(`Reaction controls ${latest.rcsOn ? 'off' : 'on'}`, now);
+      if (command === 'toggleSas') hud.flash(`Stability augmentation ${latest.sasOn ? 'off' : 'on'}`, now);
+    }
   }
 
   for (const action of ui) {
     if (action === 'camera') {
       view.mode = CAMERA_MODES[(CAMERA_MODES.indexOf(view.mode) + 1) % CAMERA_MODES.length];
       track('camera_change', { camera: view.mode });
+      hud.flash(CAMERA_LABEL[view.mode], now);
     }
     if (action === 'resetView') view.look.reset();
-    if (action === 'guide') view.guide.toggle();
-    if (action === 'guideProfile') { view.guide.cycleProfile(); view.guide.on || view.guide.toggle(); }
-    if (action === 'help') help.hidden = !help.hidden;
-    if (action === 'mute') audio.toggleMute();
-    if (action === 'hud') hudForced = !hudForced;
+    if (action === 'guide') { view.guide.toggle(); hud.flash(`Guide boxes ${view.guide.on ? 'on' : 'off'}`, now); }
+    if (action === 'guideProfile') { view.guide.cycleProfile(); view.guide.on || view.guide.toggle(); hud.flash(`${view.guide.profile} profile`, now); }
+    if (action === 'help') menu.toggle('controls');
+    if (action === 'mute') { audio.toggleMute(); hud.flash(audio.isMuted ? 'Sound off' : 'Sound on', now); }
+    if (action === 'hud') menu.toggle('data');
     if (action === 'coach') coach.toggle();
     if (action === 'replay') (replay.active ? endReplay() : startReplay());
     if (replay.active) {
@@ -173,11 +167,12 @@ function frame(now: number): void {
     if (!replay.active && latest) records.update(latest, now);
     gvision.update(shown.nz, shown.t);
     audio.update(shown, dt, isEyeView(view.mode), view.b52Distance);
-    hudEl.style.display = view.mode === 'cockpit' && !hudForced ? 'none' : '';
     pfd.update(shown);
     document.body.classList.toggle('replaying', replay.active);
-    const camera = `${CAMERA_LABEL[view.mode]}${view.look.active ? ' free look' : ''}`;
-    hud.update(shown, { paused: paused && !replay.active, timescale: replay.active ? 1 : timescale, muted: audio.isMuted, camera, guide: view.guide.on ? view.guide.profile : null, gwarn: gvision.label, replay: replay.active, highlights: replay.active ? 0 : replay.available });
+    document.body.classList.toggle('in-cockpit', view.mode === 'cockpit' && !shown.crashed);
+    menu.setGuide(coach.visible);
+    if (menu.has('data')) hud.update(shown);
+    hud.prompt(home.visible || replay.active ? null : promptFor(shown, { paused, timescale, guided: coach.visible, highlights: shown.landed || shown.crashed ? replay.available : 0 }), now);
   }
   requestAnimationFrame(frame);
 }
